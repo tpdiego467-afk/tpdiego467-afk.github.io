@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Solucionador de Matrices Pro - Optimizado</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-orange: #fb923c;
+            --accent-green: #4ade80;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 15px;
+            line-height: 1.6;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+
+        .matrix-container {
+            background-color: var(--card-bg);
+            padding: 25px 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .responsive-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 10px;
+        }
+
+        .grid-matrix {
+            display: grid;
+            grid-template-columns: 40px repeat(3, minmax(60px, 1fr)) 5px minmax(70px, 1fr);
+            gap: 10px;
+            align-items: center;
+            min-width: 400px;
+        }
+
+        .header {
+            font-weight: 700;
+            text-align: center;
+            color: var(--accent-blue);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .row-label {
+            font-weight: 700;
+            color: var(--accent-orange);
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .divider {
+            background: linear-gradient(to bottom, transparent, var(--border-color), transparent);
+            height: 100%;
+            width: 2px;
+            justify-self: center;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px 5px;
+            background-color: #0f172a;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+            background-color: #1e293b;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .sec-title {
+            margin-top: 30px;
+            font-size: 1.5rem;
+            color: var(--text-main);
+            border-left: 4px solid var(--accent-blue);
+            padding-left: 15px;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step {
+            background-color: var(--card-bg);
+            padding: 20px 15px;
+            margin-top: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-blue);
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .step h4 {
+            margin-top: 0;
+            color: var(--accent-orange);
+            font-size: 1.05rem;
+        }
+
+        .step p {
+            color: var(--text-muted);
+            margin: 5px 0 15px 0;
+            font-size: 0.9rem;
+        }
+
+        table.matrix-table {
+            border-left: 3px solid var(--text-main);
+            border-right: 3px solid var(--text-main);
+            border-collapse: collapse;
+            margin: 10px auto;
+            background-color: rgba(15, 23, 42, 0.6);
+            border-radius: 4px;
+            min-width: 280px;
+        }
+
+        table.matrix-table td {
+            padding: 10px 12px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        table.matrix-table td:nth-child(4) {
+            border-left: 2px dashed rgba(148, 163, 184, 0.4);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #064e3b, #022c22);
+            border: 2px solid var(--accent-green);
+            padding: 20px;
+            border-radius: 16px;
+            margin-top: 30px;
+            text-align: center;
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .result-box h3 {
+            margin-top: 0;
+            color: var(--accent-green);
+            font-size: 1.3rem;
+        }
+
+        .result-box p {
+            font-size: 1.1rem;
+            margin: 10px 0;
+            font-weight: 700;
+        }
+
+        .result-box span {
+            color: var(--accent-green);
+            font-family: monospace;
+            font-size: 1.3rem;
+            background-color: rgba(0,0,0,0.2);
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-left: 8px;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 15px 10px; }
+            h1 { font-size: 1.8rem; }
+            .matrix-container { padding: 15px 10px; }
+            .grid-matrix { gap: 6px; }
+            input[type="number"] { padding: 12px 2px; font-size: 0.95rem; }
+            .step { padding: 15px 10px; }
+            table.matrix-table td { padding: 8px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Solucionador de Matrices</h1>
+    <div class="subtitle">Gauss-Jordan (R1, R2, R3)</div>
+
+    <div class="matrix-container">
+        <div class="responsive-wrapper">
+            <div class="grid-matrix" id="input-grid">
+                <div></div>
+                <div class="header">a</div>
+                <div class="header">b</div>
+                <div class="header">c</div>
+                <div></div>
+                <div class="header">Res</div>
+
+                <div class="row-label">R1</div>
+                <div><input type="number" id="c-0-0" value="2"></div>
+                <div><input type="number" id="c-0-1" value="1"></div>
+                <div><input type="number" id="c-0-2" value="-1"></div>
+                <div class="divider"></div>
+                <div><input type="number" id="c-0-3" value="8"></div>
+
+                <div class="row-label">R2</div>
+                <div><input type="number" id="c-1-0" value="-3"></div>
+                <div><input type="number" id="c-1-1" value="-1"></div>
+                <div><input type="number" id="c-1-2" value="2"></div>
+                <div class="divider"></div>
+                <div><input type="number" id="c-1-3" value="-11"></div>
+
+                <div class="row-label">R3</div>
+                <div><input type="number" id="c-2-0" value="-2"></div>
+                <div><input type="number" id="c-2-1" value="1"></div>
+                <div><input type="number" id="c-2-2" value="2"></div>
+                <div class="divider"></div>
+                <div><input type="number" id="c-2-3" value="-3"></div>
+            </div>
+        </div>
+
+        <button onclick="resolverMatriz()">Calcular Paso a Paso</button>
+    </div>
+
+    <div id="resultados"></div>
+
+    <script>
+        function formatNum(num) {
+            if (Math.abs(num) < 1e-10) return 0;
+            let finalNum = parseFloat(num.toFixed(3));
+            return Object.is(finalNum, -0) ? 0 : finalNum; // Soluciona el bug de ceros negativos (-0)
+        }
+
+        function generarTablaMatriz(M) {
+            let html = '<div class="responsive-wrapper"><table class="matrix-table">';
+            for(let i = 0; i < 3; i++) {
+                html += '<tr>';
+                for(let j = 0; j < 4; j++) {
+                    html += `<td>${formatNum(M[i][j])}</td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</table></div>';
+            return html;
+        }
+
+        function resolverMatriz() {
+            let divResultados = document.getElementById('resultados');
+            
+            // Corrección: Limpiar por completo ejecuciones anteriores antes de calcular
+            divResultados.innerHTML = ''; 
+            
+            let tituloSeccion = document.createElement('h2');
+            tituloSeccion.className = 'sec-title';
+            tituloSeccion.innerText = 'Procedimiento:';
+            divResultados.appendChild(tituloSeccion);
+
+            let M = [];
+            let pasosHTML = [];
+
+            // Leer valores de la matriz
+            for(let i = 0; i < 3; i++) {
+                let fila = [];
+                for(let j = 0; j < 4; j++) {
+                    let valor = parseFloat(document.getElementById(`c-${i}-${j}`).value);
+                    if (isNaN(valor)) valor = 0;
+                    fila.push(valor);
+                }
+                M.push(fila);
+            }
+
+            pasosHTML.push({
+                titulo: "Matriz Inicial Cargada",
+                desc: "Estado original del sistema.",
+                matriz: generarTablaMatriz(M)
+            });
+
+            let n = 3; 
+
+            for(let i = 0; i < n; i++) {
+                let maxRow = i;
+                for(let k = i + 1; k < n; k++) {
+                    if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) {
+                        maxRow = k;
+                    }
+                }
+
+                if (i !== maxRow) {
+                    let temp = M[i];
+                    M[i] = M[maxRow];
+                    M[maxRow] = temp;
+                    pasosHTML.push({
+                        titulo: `Intercambio: R${i+1} ↔ R${maxRow+1}`,
+                        desc: "Se reordenan las filas para usar el mejor pivote.",
+                        matriz: generarTablaMatriz(M)
+                    });
+                }
+
+                let pivote = M[i][i];
+                if (Math.abs(pivote) < 1e-10) {
+                    let errorBox = document.createElement('div');
+                    errorBox.className = 'step';
+                    errorBox.style.opacity = '1';
+                    errorBox.style.borderColor = '#ef4444';
+                    errorBox.innerHTML = `<h4>⚠️ Error de Cálculo</h4><p>El sistema de ecuaciones no cuenta con una solución única (Ceros en la diagonal principal).</p>`;
+                    divResultados.appendChild(errorBox);
+                    return;
+                }
+
+                if (pivote !== 1) {
+                    let divFactor = pivote;
+                    for(let j = 0; j <= n; j++) {
+                        M[i][j] = M[i][j] / divFactor;
+                    }
+                    pasosHTML.push({
+                        titulo: `Normalizar pivote R${i+1}`,
+                        desc: `R${i+1} = R${i+1} / (${formatNum(divFactor)})`,
+                        matriz: generarTablaMatriz(M)
+                    });
+                }
+
+                for(let k = 0; k < n; k++) {
+                    if (k !== i) {
+                        let factor = M[k][i];
+                        if (Math.abs(factor) > 1e-10) {
+                            for(let j = 0; j <= n; j++) {
+                                M[k][j] = M[k][j] - factor * M[i][j];
+                            }
+                            let signo = factor > 0 ? '-' : '+';
+                            let absFactor = Math.abs(factor);
+                            pasosHTML.push({
+                                titulo: `Reducción en R${k+1}`,
+                                desc: `R${k+1} = R${k+1} ${signo} (${formatNum(absFactor)}) * R${i+1}`,
+                                matriz: generarTablaMatriz(M)
+                            });
+                        }
+                    }
+                }
+            }
+
+            // Renderizado secuencial controlado
+            pasosHTML.forEach((paso, index) => {
+                let delay = index * 200; 
+                let nuevoPaso = document.createElement('div');
+                nuevoPaso.className = 'step';
+                nuevoPaso.style.animationDelay = `${delay}ms`;
+                nuevoPaso.innerHTML = `<h4>✦ ${paso.titulo}</h4><p>${paso.desc}</p>${paso.matriz}`;
+                divResultados.appendChild(nuevoPaso);
+            });
+
+            let delayFinal = pasosHTML.length * 200;
+            let resultadoBox = document.createElement('div');
+            resultadoBox.className = 'result-box';
+            resultadoBox.style.animationDelay = `${delayFinal}ms`;
+            resultadoBox.innerHTML = `
+                <h3>✓ Sistema Resuelto</h3>
+                <p>Valor de a: <span>${formatNum(M[0][3])}</span></p>
+                <p>Valor de b: <span>${formatNum(M[1][3])}</span></p>
+                <p>Valor de c: <span>${formatNum(M[2][3])}</span></p>
+            `;
+            divResultados.appendChild(resultadoBox);
+        }
+    </script>
+</body>
+</html>
